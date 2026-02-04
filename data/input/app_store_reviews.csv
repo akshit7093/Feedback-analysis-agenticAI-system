@@ -19,3 +19,33 @@ REV017,Google Play,4,"Please add support for multiple languages. My team needs S
 REV018,App Store,3,"Would be great to have voice input for quick task creation.",nathan_voice,2024-01-07,3.0.0
 REV019,Google Play,1,"Notifications not working properly. Not getting reminders for due tasks.",oliver_miss,2024-01-06,2.1.1
 REV020,App Store,5,"Incredible app! Changed how I organize my work. Highly recommend!",paula_praise,2024-01-06,3.0.1
+REV021,Google Play,1,"Battery drain issue - app consumes 40% battery overnight even when closed. Pixel 8 Pro user.",quincy_battery,2024-01-05,2.1.3
+REV022,App Store,5,"The new UI redesign is beautiful and intuitive. Great job team!",rachel_design,2024-01-05,3.0.2
+REV023,Google Play,2,"Search function broken - returns 'no results' even for existing tasks. Very annoying.",steve_search,2024-01-04,2.1.3
+REV024,App Store,4,"Would love offline mode for when I'm traveling without internet. Otherwise perfect!",tina_travel,2024-01-04,3.0.1
+REV025,Google Play,1,"App deletes completed tasks automatically after 24 hours. Lost important project data!",umar_lost,2024-01-03,2.1.2
+REV026,App Store,5,"Game changer for my small business. The reporting features saved me hours weekly.",victoria_biz,2024-01-03,3.0.2
+REV027,Google Play,3,"Please add keyboard shortcuts for power users. Would boost productivity significantly.",will_shortcut,2024-01-02,2.1.3
+REV028,App Store,2,"Dark mode has white flashes when switching between screens. Hurts my eyes at night.",xavier_night,2024-01-02,3.0.1
+REV029,Google Play,1,"App crashes when connecting Bluetooth keyboard. Makes it unusable for my workflow.",yara_access,2024-01-01,2.1.3
+REV030,App Store,5,"Customer support resolved my issue in under 2 hours. Exceptional service!",zoe_support,2024-01-01,3.0.2
+REV031,Google Play,4,"Love the app but need better folder organization for large projects.",adam_organize,2023-12-31,2.1.3
+REV032,App Store,1,"Subscription charged twice this month. Support hasn't responded to my ticket.",bella_bill,2023-12-31,3.0.1
+REV033,Google Play,2,"Can't attach files larger than 10MB. Competitors allow 100MB+. Limiting for my work.",carl_files,2023-12-30,2.1.2
+REV034,App Store,5,"The focus timer feature helped me beat my procrastination. Life changing!",diana_focus,2023-12-30,3.0.2
+REV035,Google Play,3,"Please add tags/categories for better task filtering and reporting.",edward_tag,2023-12-29,2.1.3
+REV036,App Store,1,"App freezes when trying to share tasks via Messages on iOS 17.2.",fay_share,2023-12-29,3.0.1
+REV037,Google Play,5,"Perfect for students! The deadline reminders saved my semester.",george_student,2023-12-28,2.1.3
+REV038,App Store,4,"Would appreciate Apple Watch integration for quick task logging.",hannah_watch,2023-12-28,3.0.2
+REV039,Google Play,1,"Background sync drains battery and causes overheating on Samsung devices.",ian_samsung,2023-12-27,2.1.2
+REV040,App Store,2,"Can't customize notification sounds. Only get the default 'ding' which I miss often.",june_notify,2023-12-27,3.0.1
+REV041,Google Play,5,"The collaborative whiteboard feature is brilliant for remote teams!",kyle_team,2023-12-26,2.1.3
+REV042,App Store,3,"Need ability to set task dependencies (Task B can't start until Task A completes).",lisa_deps,2023-12-26,3.0.2
+REV043,Google Play,1,"App crashes when rotating screen during video attachment upload.",mike_rotate,2023-12-25,2.1.3
+REV044,App Store,5,"Accessibility features are excellent - VoiceOver works flawlessly!",nina_access,2023-12-25,3.0.2
+REV045,Google Play,4,"Would love integration with Slack for team task notifications.",oscar_slack,2023-12-24,2.1.2
+REV046,App Store,1,"iCloud sync failed and corrupted my entire task database. Had to reinstall.",paul_icloud,2023-12-24,3.0.1
+REV047,Google Play,2,"Can't use app in landscape mode on tablets. Wasted screen space!",quinn_tablet,2023-12-23,2.1.3
+REV048,App Store,5,"The analytics dashboard gives me perfect insights into my productivity patterns.",riley_analytics,2023-12-23,3.0.2
+REV049,Google Play,3,"Please add recurring subtasks feature for complex projects.",sophie_complex,2023-12-22,2.1.3
+REV050,App Store,1,"App shows 'Premium Feature' lock on features I already paid for in subscription.",todd_premium,2023-12-22,3.0.1

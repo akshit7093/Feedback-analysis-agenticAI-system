@@ -68,8 +68,10 @@ class Ticket:
 
 class CSVReaderTool(BaseTool):
     """Tool for reading CSV files."""
-    name: str = "CSV Reader"
-    description: str = "Reads and parses CSV files containing feedback data"
+    name: str = "csv_reader"
+    description: str = """Reads CSV files and returns data as JSON.
+    Call with: csv_reader(file_path='path/to/file.csv')
+    Returns JSON with columns, row_count, and data array."""
     
     def _run(self, file_path: str) -> str:
         """Read CSV file and return content as JSON string."""
@@ -88,14 +90,24 @@ class CSVReaderTool(BaseTool):
 
 class TicketWriterTool(BaseTool):
     """Tool for writing tickets to CSV."""
-    name: str = "Ticket Writer"
-    description: str = "Writes generated tickets to CSV output file"
+    name: str = "ticket_writer"
+    description: str = """Writes tickets to CSV file. 
+    Call with: ticket_writer(tickets_json='[{"ticket_id": "TKT-001", "title": "...", "description": "...", "category": "...", "priority": "..."}]')
+    Returns JSON with success status and count of tickets written."""
     
-    def _run(self, tickets_json: str, output_path: str) -> str:
-        """Write tickets to CSV file."""
+    def _run(self, tickets_json: str) -> str:
+        """Write tickets to CSV file at data/output/generated_tickets.csv."""
         try:
+            output_path = os.path.join(os.getcwd(), "data", "output", "generated_tickets.csv")
+            
             tickets = json.loads(tickets_json)
+            if not isinstance(tickets, list):
+                tickets = [tickets]
+            
             df = pd.DataFrame(tickets)
+            
+            # Ensure output directory exists
+            os.makedirs(os.path.dirname(output_path), exist_ok=True)
             
             # Append if file exists
             if os.path.exists(output_path):
@@ -105,41 +117,52 @@ class TicketWriterTool(BaseTool):
             df.to_csv(output_path, index=False)
             return json.dumps({
                 "success": True,
-                "message": f"Written {len(tickets)} tickets to {output_path}"
+                "tickets_written": len(tickets),
+                "output_file": output_path
             })
         except Exception as e:
             return json.dumps({"success": False, "error": str(e)})
 
 
 class DataValidatorTool(BaseTool):
-    """Tool for validating data quality."""
-    name: str = "Data Validator"
-    description: str = "Validates feedback data and ticket structure"
+    """Tool for validating ticket data quality."""
+    name: str = "data_validator"
+    description: str = """Validates ticket data structure. 
+    Call with: data_validator(data_json='[{"title": "...", "description": "...", "category": "...", "priority": "..."}]')
+    Returns JSON with success status and any issues found."""
     
-    def _run(self, data_json: str, validation_type: str) -> str:
-        """Validate data based on type."""
+    def _run(self, data_json: str) -> str:
+        """Validate ticket data - auto-detects format based on fields present."""
         try:
             data = json.loads(data_json)
+            if not isinstance(data, list):
+                data = [data]
+            
             issues = []
             
-            if validation_type == "feedback":
+            # Auto-detect type: if has "title", it's a ticket; if has "content", it's feedback
+            sample = data[0] if data else {}
+            
+            if "title" in sample or "ticket_id" in sample:
+                # Ticket validation
+                required_fields = ["title", "description", "category", "priority"]
+                for idx, item in enumerate(data):
+                    for field in required_fields:
+                        if field not in item or not item[field]:
+                            issues.append(f"Missing {field} in ticket {idx + 1}")
+            else:
+                # Feedback validation  
                 required_fields = ["source_id", "content"]
                 for item in data:
                     for field in required_fields:
                         if field not in item or not item[field]:
                             issues.append(f"Missing {field} in item {item.get('source_id', 'unknown')}")
             
-            elif validation_type == "ticket":
-                required_fields = ["title", "description", "category", "priority"]
-                for item in data:
-                    for field in required_fields:
-                        if field not in item or not item[field]:
-                            issues.append(f"Missing {field} in ticket")
-            
             return json.dumps({
                 "success": len(issues) == 0,
                 "issues": issues,
-                "issue_count": len(issues)
+                "issue_count": len(issues),
+                "validated_count": len(data)
             })
         except Exception as e:
             return json.dumps({"success": False, "error": str(e)})
@@ -226,7 +249,8 @@ class FeedbackAnalysisCrew:
             goal="Generate well-structured tickets with proper formatting and priority assignment",
             backstory="""You are a project management expert who creates clear, actionable tickets. 
             You format tickets with appropriate titles, detailed descriptions, correct categories, 
-            and accurate priority levels. You ensure tickets follow best practices for issue tracking.""",
+            and accurate priority levels. You ensure tickets follow best practices for issue tracking.
+            Return your output as a properly formatted JSON array.""",
             verbose=True,
             allow_delegation=False,
             tools=[self.ticket_writer_tool],
@@ -248,37 +272,42 @@ class FeedbackAnalysisCrew:
         )
     
     def _get_crew_llm(self):
-        """Get LLM configuration for CrewAI."""
-        # CrewAI expects a specific format - we'll use our provider internally
+        """Get LLM configuration for CrewAI v1.9.x using native LLM class."""
+        from crewai import LLM
+        
         provider_type = os.getenv("LLM_PROVIDER", "ollama")
+        model_name = os.getenv("LLM_MODEL", "llama3.2")
+        temperature = float(os.getenv("LLM_TEMPERATURE", "0.7"))
+        
+        logger.info(f"Configuring LLM: Provider={provider_type}, Model={model_name}, Temp={temperature}")
         
         if provider_type == "gpt":
-            from langchain_openai import ChatOpenAI
-            return ChatOpenAI(
-                model_name=os.getenv("LLM_MODEL", "gpt-4o-mini"),
-                temperature=0.7,
+            # OpenAI GPT models use "openai/" prefix
+            return LLM(
+                model=f"openai/{model_name}",
+                temperature=temperature,
                 api_key=os.getenv("OPENAI_API_KEY")
             )
         elif provider_type == "gemini":
-            from langchain_google_genai import ChatGoogleGenerativeAI
-            return ChatGoogleGenerativeAI(
-                model=os.getenv("LLM_MODEL", "gemini-1.5-flash"),
-                temperature=0.7,
-                google_api_key=os.getenv("GEMINI_API_KEY")
+            # Google Gemini models use "gemini/" prefix
+            return LLM(
+                model=f"gemini/{model_name}",
+                temperature=temperature,
+                api_key=os.getenv("GEMINI_API_KEY")
             )
         elif provider_type == "lm_studio":
-            from langchain_openai import ChatOpenAI
-            return ChatOpenAI(
-                model_name=os.getenv("LLM_MODEL", "local-model"),
-                temperature=0.7,
-                openai_api_base=os.getenv("LM_STUDIO_BASE_URL", "http://localhost:1234/v1"),
-                openai_api_key="not-needed"
+            # LM Studio uses OpenAI-compatible API with "openai/" prefix
+            return LLM(
+                model=f"openai/{model_name}",
+                temperature=temperature,
+                base_url=os.getenv("LM_STUDIO_BASE_URL", "http://localhost:1234/v1"),
+                api_key="not-needed"
             )
         else:  # ollama default
-            from langchain_community.chat_models import ChatOllama
-            return ChatOllama(
-                model=os.getenv("LLM_MODEL", "llama3.2"),
-                temperature=0.7,
+            # Ollama models use "ollama/" prefix
+            return LLM(
+                model=f"ollama/{model_name}",
+                temperature=temperature,
                 base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
             )
     
@@ -364,28 +393,55 @@ class FeedbackAnalysisCrew:
             agent=self.feature_extractor_agent
         )
     
-    def create_ticket_task(self, processed_feedback: str) -> Task:
-        """Create a task to generate tickets."""
+    def create_ticket_task(self, feedback_data: str, classification_context: str = None) -> Task:
+        """Create a task to generate tickets from feedback with context from classification."""
+        context_section = ""
+        if classification_context:
+            context_section = f"""
+            Use this classification context to inform ticket creation:
+            {classification_context}
+            """
+        
         return Task(
-            description=f"""Generate structured tickets from the processed feedback:
-            {processed_feedback}
+            description=f"""Generate structured support tickets from the following user feedback:
             
-            For each item, create a ticket with:
-            1. Clear, actionable title (max 100 chars)
-            2. Detailed description with context
-            3. Correct category
-            4. Appropriate priority (Critical/High/Medium/Low)
-            5. Technical details section
-            6. Link to original feedback""",
-            expected_output="""A JSON list of tickets, each containing:
-            - ticket_id: unique ID
-            - source_id: original feedback ID
-            - title: ticket title
-            - description: full description
-            - category: ticket category
-            - priority: priority level
-            - technical_details: technical info
-            - created_at: timestamp""",
+            FEEDBACK DATA:
+            {feedback_data}
+            {context_section}
+            
+            INSTRUCTIONS:
+            For EACH feedback item in the data above, create ONE ticket with these fields:
+            1. ticket_id: Generate unique ID like "TKT-001", "TKT-002", etc.
+            2. source_id: Copy the original source_id from the feedback
+            3. source_type: Copy the source_type (app_review or support_email)
+            4. title: Create clear, actionable title (50-100 chars) summarizing the issue
+            5. description: Write detailed description including context and impact
+            6. category: One of: Bug, Feature Request, Praise, Complaint, Spam
+            7. priority: One of: Critical, High, Medium, Low (based on severity/impact)
+            8. technical_details: Include device info, steps to reproduce, error messages if applicable
+            
+            PRIORITY GUIDELINES:
+            - Critical: Data loss, security issues, complete app crashes blocking all users
+            - High: Major functionality broken, affecting many users
+            - Medium: Minor bugs, usability issues, standard feature requests
+            - Low: Minor enhancements, cosmetic issues, praise feedback
+            
+            OUTPUT FORMAT - Return ONLY a valid JSON array like this example:
+            [
+              {{
+                "ticket_id": "TKT-001",
+                "source_id": "REV001",
+                "source_type": "app_review",
+                "title": "App crashes when creating new project on iOS 17",
+                "description": "User reports consistent app crashes when attempting to create new projects after updating to version 2.1.3. This is blocking their workflow.",
+                "category": "Bug",
+                "priority": "High",
+                "technical_details": "Device: iPhone 14 Pro, iOS 17.1.2, App Version: 2.1.3. Steps: Open app > Click New Project > App crashes."
+              }}
+            ]
+            
+            IMPORTANT: Return ONLY the JSON array, no other text or explanation.""",
+            expected_output="""A valid JSON array containing ticket objects with all required fields populated.""",
             agent=self.ticket_creator_agent
         )
     
@@ -551,7 +607,7 @@ class FeedbackAnalysisCrew:
         return results
     
     def _create_processing_crew(self, feedback_batch: List[FeedbackItem]) -> Crew:
-        """Create a CrewAI crew for processing a batch of feedback."""
+        """Create a CrewAI crew for processing a batch of feedback with all 5 agents."""
         
         # Prepare feedback data for tasks
         feedback_json = json.dumps([{
@@ -561,19 +617,33 @@ class FeedbackAnalysisCrew:
             "metadata": f.metadata
         } for f in feedback_batch], indent=2)
         
-        # Create tasks
-        classify_task = self.classify_feedback_task(feedback_json)
-        analyze_task = self.analyze_bug_task(feedback_json)
-        feature_task = self.extract_feature_task(feedback_json)
-        create_task = self.create_ticket_task("{{classify_task.output}}")
-        review_task = self.review_tickets_task("{{create_task.output}}")
+        # Create the full 5-stage pipeline with proper task chaining:
         
-        # Create crew with sequential processing
+        # Stage 1: Classify all feedback items
+        classify_task = self.classify_feedback_task(feedback_json)
+        
+        # Stage 2: Analyze bugs (uses classification context)
+        analyze_task = self.analyze_bug_task(feedback_json)
+        analyze_task.context = [classify_task]
+        
+        # Stage 3: Extract feature requests (uses classification context)
+        feature_task = self.extract_feature_task(feedback_json)
+        feature_task.context = [classify_task]
+        
+        # Stage 4: Create tickets (uses all previous analysis)
+        create_task = self.create_ticket_task(feedback_json)
+        create_task.context = [classify_task, analyze_task, feature_task]
+        
+        # Stage 5: Review ticket quality
+        review_task = self.review_tickets_task("Review the tickets created in the previous task")
+        review_task.context = [create_task]
+        
+        # Create crew with all 5 agents
         crew = Crew(
             agents=[
                 self.classifier_agent,
-                self.bug_analyzer_agent,
-                self.feature_extractor_agent,
+                self.bug_analyzer_agent, 
+                self.feature_extractor_agent, 
                 self.ticket_creator_agent,
                 self.quality_critic_agent
             ],
@@ -585,63 +655,124 @@ class FeedbackAnalysisCrew:
         return crew
     
     def _parse_tickets_from_result(self, result: Any, batch: List[FeedbackItem]) -> List[Ticket]:
-        """Parse tickets from crew result."""
+        """Parse tickets from crew result with improved extraction logic."""
         tickets = []
+        ticket_counter = len(self.tickets) + 1  # Continue numbering from existing tickets
         
         try:
-            # Try to extract JSON from result
+            # Extract string from CrewAI result
             result_str = str(result)
             
-            # Look for JSON array in the result
+            # Try multiple JSON extraction patterns
             import re
-            json_match = re.search(r'\[.*\]', result_str, re.DOTALL)
+            tickets_data = None
             
+            # Pattern 1: Look for JSON array
+            json_match = re.search(r'\[\s*\{.*?\}\s*\]', result_str, re.DOTALL)
             if json_match:
-                tickets_data = json.loads(json_match.group())
-            else:
-                # Create basic tickets from batch if parsing fails
-                tickets_data = []
-                for item in batch:
-                    tickets_data.append({
-                        "ticket_id": f"TKT-{item.source_id}",
-                        "source_id": item.source_id,
-                        "source_type": item.source_type,
-                        "title": f"Ticket for {item.source_id}",
-                        "description": item.content[:200],
-                        "category": "Unknown",
-                        "priority": "Medium",
-                        "technical_details": ""
-                    })
+                try:
+                    tickets_data = json.loads(json_match.group())
+                except json.JSONDecodeError:
+                    pass
             
-            for t_data in tickets_data:
-                ticket = Ticket(
-                    ticket_id=t_data.get("ticket_id", f"TKT-{datetime.now().timestamp()}"),
-                    source_id=t_data.get("source_id", ""),
-                    source_type=t_data.get("source_type", ""),
-                    title=t_data.get("title", "Untitled Ticket"),
-                    description=t_data.get("description", ""),
-                    category=t_data.get("category", "Unknown"),
-                    priority=t_data.get("priority", "Medium"),
-                    technical_details=t_data.get("technical_details", ""),
-                    created_at=datetime.now().isoformat()
-                )
-                tickets.append(ticket)
-                
+            # Pattern 2: Look for multiple JSON objects
+            if not tickets_data:
+                json_objects = re.findall(r'\{[^{}]*"ticket_id"[^{}]*\}', result_str)
+                if json_objects:
+                    tickets_data = []
+                    for obj_str in json_objects:
+                        try:
+                            tickets_data.append(json.loads(obj_str))
+                        except json.JSONDecodeError:
+                            continue
+            
+            # Pattern 3: Extract from raw output attribute if available
+            if not tickets_data and hasattr(result, 'raw'):
+                raw_str = str(result.raw)
+                json_match = re.search(r'\[\s*\{.*?\}\s*\]', raw_str, re.DOTALL)
+                if json_match:
+                    try:
+                        tickets_data = json.loads(json_match.group())
+                    except json.JSONDecodeError:
+                        pass
+            
+            # If parsing succeeded, create tickets from parsed data
+            if tickets_data and len(tickets_data) > 0:
+                for t_data in tickets_data:
+                    if isinstance(t_data, dict):
+                        ticket = Ticket(
+                            ticket_id=t_data.get("ticket_id", f"TKT-{ticket_counter:03d}"),
+                            source_id=str(t_data.get("source_id", "")),
+                            source_type=str(t_data.get("source_type", "")),
+                            title=str(t_data.get("title", "Untitled Ticket"))[:200],
+                            description=str(t_data.get("description", ""))[:1000],
+                            category=str(t_data.get("category", "Unknown")),
+                            priority=str(t_data.get("priority", "Medium")),
+                            technical_details=str(t_data.get("technical_details", ""))[:500],
+                            created_at=datetime.now().isoformat()
+                        )
+                        tickets.append(ticket)
+                        ticket_counter += 1
+            else:
+                # Fallback: Create meaningful tickets from the batch feedback
+                logger.warning("Could not parse JSON from LLM output, creating fallback tickets")
+                for item in batch:
+                    # Extract a meaningful title from content
+                    content_preview = item.content[:100].replace('\n', ' ').strip()
+                    if len(content_preview) > 80:
+                        content_preview = content_preview[:77] + "..."
+                    
+                    # Determine category based on simple heuristics
+                    content_lower = item.content.lower()
+                    if any(word in content_lower for word in ['crash', 'bug', 'error', 'broken', 'not working', 'fails']):
+                        category = "Bug"
+                        priority = "High"
+                    elif any(word in content_lower for word in ['please add', 'would like', 'feature', 'request', 'need']):
+                        category = "Feature Request"
+                        priority = "Medium"
+                    elif any(word in content_lower for word in ['love', 'great', 'amazing', 'excellent', 'thank']):
+                        category = "Praise"
+                        priority = "Low"
+                    elif any(word in content_lower for word in ['disappointed', 'terrible', 'worst', 'hate', 'refund']):
+                        category = "Complaint"
+                        priority = "Medium"
+                    else:
+                        category = "Unknown"
+                        priority = "Medium"
+                    
+                    tickets.append(Ticket(
+                        ticket_id=f"TKT-{ticket_counter:03d}",
+                        source_id=item.source_id,
+                        source_type=item.source_type,
+                        title=content_preview or f"Feedback from {item.source_id}",
+                        description=item.content[:500],
+                        category=category,
+                        priority=priority,
+                        technical_details=json.dumps(item.metadata) if item.metadata else "",
+                        created_at=datetime.now().isoformat()
+                    ))
+                    ticket_counter += 1
+                    
         except Exception as e:
             logger.error(f"Error parsing tickets: {e}")
-            # Create fallback tickets
+            # Create fallback tickets with meaningful content
             for item in batch:
+                content_preview = item.content[:80].replace('\n', ' ').strip()
+                if len(content_preview) > 77:
+                    content_preview = content_preview[:74] + "..."
+                    
                 tickets.append(Ticket(
-                    ticket_id=f"TKT-{item.source_id}",
+                    ticket_id=f"TKT-{ticket_counter:03d}",
                     source_id=item.source_id,
                     source_type=item.source_type,
-                    title=f"Ticket for {item.source_id}",
-                    description=item.content[:200],
+                    title=content_preview or f"Feedback from {item.source_id}",
+                    description=item.content[:500],
                     category="Unknown",
                     priority="Medium",
                     technical_details="",
                     created_at=datetime.now().isoformat()
                 ))
+                ticket_counter += 1
         
         return tickets
     

@@ -87,6 +87,17 @@ if 'config' not in st.session_state:
         'auto_review': False
     }
 
+# Auto-load tickets from disk if not in session state
+if st.session_state.tickets is None:
+    base_dir = Path(__file__).parent.parent.parent
+    tickets_path = base_dir / "data" / "output" / "generated_tickets.csv"
+    if tickets_path.exists():
+        try:
+            df = pd.read_csv(tickets_path)
+            st.session_state.tickets = df.to_dict('records')
+        except Exception:
+            pass  # Ignore load errors
+
 
 def render_header():
     """Render the main header."""
@@ -278,7 +289,7 @@ def render_processing():
         st.subheader("Input Files")
         
         # File paths
-        base_dir = Path(__file__).parent.parent.parent.parent
+        base_dir = Path(__file__).parent.parent.parent  # Only 3 .parent calls
         input_dir = base_dir / "data" / "input"
         output_dir = base_dir / "data" / "output"
         
@@ -418,8 +429,10 @@ def render_ticket_management():
             
             with col1:
                 st.markdown(f"**Title:** {ticket.get('title', 'N/A')}")
-                st.markdown(f"**Description:** {ticket.get('description', 'N/A')[:200]}...")
-                st.markdown(f"**Technical Details:** {ticket.get('technical_details', 'N/A')[:150]}...")
+                desc = str(ticket.get('description', 'N/A') or 'N/A')
+                st.markdown(f"**Description:** {desc[:200]}...")
+                tech_details = str(ticket.get('technical_details', 'N/A') or 'N/A')
+                st.markdown(f"**Technical Details:** {tech_details[:150]}...")
             
             with col2:
                 category = ticket.get('category', 'Unknown')
@@ -561,7 +574,7 @@ def render_data_viewer():
     with tab1:
         st.subheader("Input Feedback Data")
         
-        base_dir = Path(__file__).parent.parent.parent.parent
+        base_dir = Path(__file__).parent.parent.parent  # Fixed: was 4 parents, now 3
         input_dir = base_dir / "data" / "input"
         
         input_file = st.selectbox(
@@ -585,8 +598,20 @@ def render_data_viewer():
     
     with tab2:
         st.subheader("Generated Tickets")
-        if st.session_state.tickets is not None:
-            df = pd.DataFrame(st.session_state.tickets)
+        # Try loading from disk if not in session state
+        tickets_to_show = st.session_state.tickets
+        if tickets_to_show is None:
+            tickets_path = base_dir / "data" / "output" / "generated_tickets.csv"
+            if tickets_path.exists():
+                try:
+                    df = pd.read_csv(tickets_path)
+                    tickets_to_show = df.to_dict('records')
+                    st.session_state.tickets = tickets_to_show
+                except Exception as e:
+                    st.error(f"Error loading tickets: {e}")
+        
+        if tickets_to_show is not None and len(tickets_to_show) > 0:
+            df = pd.DataFrame(tickets_to_show)
             st.dataframe(df, use_container_width=True)
             
             st.download_button(
@@ -600,10 +625,20 @@ def render_data_viewer():
     
     with tab3:
         st.subheader("Processing Log")
-        if st.session_state.processing_results:
-            st.json(st.session_state.processing_results)
+        # Try loading from disk if not in session state
+        log_to_show = st.session_state.processing_results
+        if log_to_show is None:
+            log_path = base_dir / "data" / "output" / "processing_log.csv"
+            if log_path.exists():
+                try:
+                    log_df = pd.read_csv(log_path)
+                    st.dataframe(log_df, use_container_width=True)
+                except Exception as e:
+                    st.error(f"Error loading processing log: {e}")
+            else:
+                st.info("No processing log available.")
         else:
-            st.info("No processing log available.")
+            st.json(log_to_show)
 
 
 def main():
