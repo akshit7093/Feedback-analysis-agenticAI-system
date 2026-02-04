@@ -1,0 +1,36 @@
+source_id,source_type,category,priority,technical_details,suggested_title
+REV001,app_review,Bug,Critical,"Platform: Android; Issue: App crash on settings open; Version: 2.1.3; Repro: Open app → Click Settings → Crash",Fix app crash when opening settings on Android
+REV002,app_review,Praise,Low,,Positive feedback - no action needed
+REV003,app_review,Bug,High,"Platform: Android; Error: 503 on login; Version: 2.1.3; Started: After update",Fix login error 503 after Android app update
+REV004,app_review,Feature Request,Medium,Request: Home screen widget; Platform: iOS; Impact: Single user,Add iOS home screen widget support
+REV005,app_review,Bug,Critical,"Platform: Android; Issue: Data sync failure; Impact: Data loss; Devices: Phone + Tablet",Fix data sync issue causing progress loss
+REV006,app_review,Praise,Low,,Positive feedback - no action needed
+REV007,app_review,Feature Request,Medium,Request: PDF export; User type: Business; Impact: Medium,Add PDF export functionality for business users
+REV008,app_review,Complaint,Low,Issue: Pricing concern; Sentiment: Price too high,Address pricing feedback - consider tier options
+REV009,app_review,Bug,High,"Device: Samsung Galaxy S23; OS: Android 14; Issue: Freeze on large file upload",Fix app freeze when uploading large files on Android
+REV010,app_review,Feature Request,Low,Request: Haptic feedback for buttons; Platform: iOS; Effort: Low,Add haptic feedback for button presses on iOS
+REV011,app_review,Praise,Low,,Positive feedback - no action needed
+REV012,app_review,Complaint,Medium,Issue: Poor customer service response time; Emails sent: 3; Wait time: 1 week,Improve customer service response times
+REV013,app_review,Feature Request,Medium,Request: Custom recurring task intervals; Current limitation: Fixed intervals only,Add custom intervals for recurring tasks
+REV014,app_review,Bug,Medium,"Device: iPhone X; Issue: Slow loading; Load time: 10+ seconds; Impact: Older devices",Optimize app loading time on older iOS devices
+REV015,app_review,Praise,Low,,Positive feedback - no action needed
+REV016,app_review,Spam,Low,,Spam content - mark for removal
+REV017,app_review,Feature Request,Medium,Request: Multi-language support; Languages: Spanish French; User type: Global team,Add Spanish and French language support
+REV018,app_review,Feature Request,Medium,Request: Voice input for tasks; Use case: Quick task creation,Add voice input for quick task creation
+REV019,app_review,Bug,High,"Platform: iOS/Android; Issue: Notification failure; Impact: Missing reminders",Fix notification system for task reminders
+REV020,app_review,Praise,Low,,Positive feedback - no action needed
+EML001,support_email,Bug,Critical,"Device: iPhone 14 Pro; iOS: 17.1.2; App: 2.1.3; Issue: Crash on New Project; Repro: Open app → New Project → Crash",Fix crash when creating new project on iOS
+EML002,support_email,Feature Request,Low,Request: Dark mode; Reason: Eye strain during night use,Implement dark mode for night-time usage
+EML003,support_email,Bug,High,"Device: Samsung Galaxy S22; Android: 13; App: 3.0.1; Issue: Authentication failure after update; Attempts: Restart clear cache reinstall",Fix authentication failure after Android app update
+EML004,support_email,Praise,Low,,Positive feedback - no action needed
+EML005,support_email,Bug,Critical,"Device: iPad Pro 12.9; iOS: 17.2; App: 3.0.1; Issue: Data loss (2 weeks); Impact: Business critical; Contact: 555-0123",URGENT: Investigate and recover lost project data
+EML006,support_email,Feature Request,Medium,Request: Calendar integration; Services: Google Calendar Outlook; Use case: Deadline visibility,Add calendar integration with Google and Outlook
+EML007,support_email,Bug,Medium,"Devices: iPhone 13 iPad Air; iOS: 17.1 17.0; App: 3.0.0; Issue: Cross-device sync failure; Attempted: Manual sync",Fix cross-device sync between iPhone and iPad
+EML008,support_email,Complaint,Low,Issue: Price increase dissatisfaction; Action: Considering competitor,Address pricing concerns with customer
+EML009,support_email,Bug,Medium,"Platform: Windows 11; App: 2.1.3; Feature: CSV export; Error: 'Export Failed - Unknown Error'; Repro: Settings → Export → CSV → Error",Fix CSV export function on Windows app
+EML010,support_email,Feature Request,Low,Request: Android home screen widget; Reference: Competitors have this feature,Add home screen widget for Android
+EML011,support_email,Bug,Low,"Device: OnePlus 11; Android: 13; App: 2.1.2; Issue: Performance degradation; Symptoms: Slow loading laggy navigation",Optimize app performance on OnePlus devices
+EML012,support_email,Spam,Low,,Spam content - mark for removal
+EML013,support_email,Bug,Medium,"Device: Pixel 7; Android: 14; App: 2.1.3; Issue: Push notifications not working; Attempted: Reinstall settings check restart",Fix push notifications not working on Pixel devices
+EML014,support_email,Feature Request,Medium,Request: Real-time collaboration; Features needed: Real-time editing comments activity history permissions,Add real-time collaboration features for teams
+EML015,support_email,Complaint,Low,Request: Account deletion; Reason: Dissatisfied with UI changes; Action: Delete account and data,Process account deletion request

@@ -1,0 +1,21 @@
+review_id,platform,rating,review_text,user_name,date,app_version
+REV001,Google Play,1,"App crashes when I try to open settings. This started after the latest update. Please fix immediately!",john_doe_92,2024-01-15,2.1.3
+REV002,App Store,5,"Amazing app! Love the new dark mode feature. Works perfectly on my iPhone 15.",sarah_smith,2024-01-15,3.0.1
+REV003,Google Play,2,"Can't login since yesterday's update. Getting error code 503 every time. Very frustrating.",mike_tech,2024-01-14,2.1.3
+REV004,App Store,4,"Would love to see a widget feature for the home screen. That would make this app perfect!",alice_wonder,2024-01-14,3.0.0
+REV005,Google Play,1,"Data sync not working between my phone and tablet. Lost all my progress. Unacceptable!",bob_builder,2024-01-13,2.1.2
+REV006,App Store,5,"Best productivity app I've ever used. The team collaboration features are outstanding!",carol_boss,2024-01-13,3.0.1
+REV007,Google Play,3,"Please add the ability to export data to PDF. This is a must-have feature for business users.",david_work,2024-01-12,2.1.2
+REV008,App Store,2,"Too expensive for what it offers. Similar apps are half the price with more features.",emma_save,2024-01-12,3.0.0
+REV009,Google Play,1,"App freezes when uploading large files. Using Samsung Galaxy S23 with Android 14.",frank_phone,2024-01-11,2.1.1
+REV010,App Store,4,"Great app overall. Minor suggestion: add haptic feedback for button presses.",grace_ios,2024-01-11,3.0.1
+REV011,Google Play,5,"Perfect for my daily tasks. The reminder system is excellent!",henry_happy,2024-01-10,2.1.3
+REV012,App Store,1,"Poor customer service. Sent 3 emails and no response for a week. Disappointing.",iris_upset,2024-01-10,3.0.0
+REV013,Google Play,3,"Missing functionality: no way to set recurring tasks with custom intervals.",jack_feature,2024-01-09,2.1.2
+REV014,App Store,2,"App is slow to load on older devices. Takes 10+ seconds to open on iPhone X.",kate_wait,2024-01-09,3.0.0
+REV015,Google Play,5,"Love it! The new calendar integration is exactly what I needed.",luke_love,2024-01-08,2.1.3
+REV016,App Store,1,"Check out my website www.example.com for amazing deals!!! Best discounts ever!!!",spam_bot_1,2024-01-08,3.0.1
+REV017,Google Play,4,"Please add support for multiple languages. My team needs Spanish and French support.",maria_global,2024-01-07,2.1.2
+REV018,App Store,3,"Would be great to have voice input for quick task creation.",nathan_voice,2024-01-07,3.0.0
+REV019,Google Play,1,"Notifications not working properly. Not getting reminders for due tasks.",oliver_miss,2024-01-06,2.1.1
+REV020,App Store,5,"Incredible app! Changed how I organize my work. Highly recommend!",paula_praise,2024-01-06,3.0.1

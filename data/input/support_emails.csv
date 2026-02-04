@@ -1,0 +1,184 @@
+email_id,subject,body,sender_email,timestamp,priority
+EML001,App Crash Report - Urgent,"Hi Support Team,
+
+The app keeps crashing every time I try to create a new project. This started happening after I updated to version 2.1.3 yesterday.
+
+Device: iPhone 14 Pro
+iOS Version: 17.1.2
+App Version: 2.1.3
+
+Steps to reproduce:
+1. Open the app
+2. Click on 'New Project'
+3. App crashes immediately
+
+Expected: Should open new project dialog
+Actual: App closes unexpectedly
+
+Please help ASAP as this is affecting my work.
+
+Thanks,
+Tom",tom.work@email.com,2024-01-15 09:23:00,High
+EML002,Feature Request: Dark Mode,"Hello,
+
+I've been using your app for 6 months and love it! One feature I'd really appreciate is a dark mode option. Working late at night, the bright interface is hard on my eyes.
+
+Would love to see this in a future update!
+
+Best regards,
+Lisa",lisa.night@email.com,2024-01-15 14:45:00,
+EML003,Login Issue After Update,"Support Team,
+
+I cannot log into my account since updating to version 3.0.1. I enter my credentials but get an 'Authentication Failed' error.
+
+I've tried:
+- Restarting the app
+- Clearing cache
+- Reinstalling the app
+
+Nothing works. My account email is user@company.com.
+
+Device: Samsung Galaxy S22
+Android Version: 13
+
+Please assist.
+
+Regards,
+Mark",mark.auth@email.com,2024-01-14 11:30:00,High
+EML004,Great App - Just Wanted to Say Thanks!,"Hey there,
+
+Just wanted to drop a quick note to say how much I appreciate your app. It's helped me stay organized and increased my productivity significantly.
+
+Keep up the great work!
+
+Cheers,
+Rachel",rachel.happy@email.com,2024-01-14 16:20:00,
+EML005,Data Loss Problem - Critical,"URGENT: Data Loss Issue
+
+All my project data from the past 2 weeks has disappeared! This is catastrophic for my business.
+
+What happened:
+- Opened app this morning
+- All recent projects gone
+- Only showing projects from before Dec 20
+
+Device: iPad Pro 12.9
+iOS: 17.2
+App Version: 3.0.1
+
+I need immediate assistance to recover this data!
+
+Contact: 555-0123
+
+Alex",alex.urgent@email.com,2024-01-13 08:15:00,Critical
+EML006,Feature Request: Calendar Integration,"Dear Product Team,
+
+I'm writing to suggest adding calendar integration (Google Calendar, Outlook) to your app. This would allow users to sync tasks with their existing calendars.
+
+Use case: I manage multiple projects and need to see deadlines in my main calendar view.
+
+Would this be possible?
+
+Thanks,
+Sam",sam.calendar@email.com,2024-01-13 13:50:00,
+EML007,Sync Issues Between Devices,"Hello,
+
+Tasks I create on my phone don't appear on my tablet. Both are logged into the same account.
+
+Phone: iPhone 13 (iOS 17.1)
+Tablet: iPad Air (iOS 17.0)
+App Version: 3.0.0 on both
+
+I've tried manual sync multiple times but nothing works.
+
+Please help.
+
+Jordan",jordan.sync@email.com,2024-01-12 10:05:00,Medium
+EML008,Complaint About Recent Price Increase,"To Whom It May Concern,
+
+I'm very disappointed about the recent price increase. The app was already on the expensive side, and doubling the subscription cost is unreasonable.
+
+I'm considering switching to a competitor if prices don't become more reasonable.
+
+Regards,
+Patricia",patricia.price@email.com,2024-01-12 15:40:00,
+EML009,Bug: Export Function Not Working,"Hi,
+
+The export to CSV function is broken. When I try to export my tasks, I get an error message 'Export Failed - Unknown Error'.
+
+Steps:
+1. Go to Settings
+2. Click Export Data
+3. Select CSV format
+4. Error appears
+
+Windows 11 app version 2.1.3
+
+Please fix.
+
+Chris",chris.export@email.com,2024-01-11 09:55:00,Medium
+EML010,Widget Request for Android,"Hello Developers,
+
+Please add a home screen widget for Android! It would be so helpful to see upcoming tasks without opening the app.
+
+Similar apps have this feature and it's very convenient.
+
+Thanks for considering!
+
+Morgan",morgan.widget@email.com,2024-01-11 17:25:00,
+EML011,App Performance Issues,"Support,
+
+The app has become very slow recently. Takes forever to load and switching between screens is laggy.
+
+Device: OnePlus 11
+Android: 13
+App: 2.1.2
+
+Please optimize performance.
+
+Drew",drew.slow@email.com,2024-01-10 11:10:00,Low
+EML012,Spam: Amazing Weight Loss Product!!!,"BUY NOW!!! AMAZING WEIGHT LOSS PRODUCT!!!
+
+Lose 30 pounds in 30 days guaranteed!!!
+
+Click here: spam-link.example.com
+
+Don't miss out!!!",spam.seller@junk.com,2024-01-10 03:22:00,
+EML013,Notification Bug,"Hi,
+
+I'm not receiving push notifications for task reminders even though notifications are enabled in settings.
+
+Device: Pixel 7
+Android: 14
+App: 2.1.3
+
+Tried:
+- Reinstalling app
+- Checking notification settings
+- Restarting phone
+
+Still not working.
+
+Taylor",taylor.notify@email.com,2024-01-09 14:30:00,Medium
+EML014,Collaboration Feature Request,"Hello,
+
+Would love to see real-time collaboration features added. My team needs to work on shared projects simultaneously.
+
+Features needed:
+- Real-time editing
+- Comments on tasks
+- Activity history
+- User permissions
+
+Is this on your roadmap?
+
+Jamie",jamie.team@email.com,2024-01-09 16:45:00,
+EML015,Account Deletion Request,"Support Team,
+
+Please delete my account and all associated data immediately.
+
+Email: leaving@email.com
+
+I'm dissatisfied with the recent changes to the app interface.
+
+Quinn",quinn.leave@email.com,2024-01-08 10:00:00,

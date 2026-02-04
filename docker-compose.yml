@@ -1,0 +1,137 @@
+# Feedback Analysis System - Docker Compose
+# =========================================
+# Complete stack with the app and optional Ollama service
+
+version: '3.8'
+
+services:
+  # Main Application
+  feedback-analysis:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: feedback-analysis-app
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data/input:/app/data/input:ro
+      - ./data/output:/app/data/output
+      - ./data/logs:/app/data/logs
+    environment:
+      # LLM Provider Configuration
+      - LLM_PROVIDER=${LLM_PROVIDER:-ollama}
+      - LLM_MODEL=${LLM_MODEL:-llama3.2}
+      - LLM_TEMPERATURE=${LLM_TEMPERATURE:-0.7}
+      - LLM_MAX_TOKENS=${LLM_MAX_TOKENS:-2048}
+      
+      # API Keys (set in .env file)
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      
+      # Local LLM URLs
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama:11434}
+      - LM_STUDIO_BASE_URL=${LM_STUDIO_BASE_URL:-http://host.docker.internal:1234/v1}
+      
+      # App Configuration
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - BATCH_SIZE=${BATCH_SIZE:-5}
+    depends_on:
+      - ollama
+    networks:
+      - feedback-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Ollama Service (Local LLM)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: feedback-analysis-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    environment:
+      - OLLAMA_ORIGINS=*
+      - OLLAMA_HOST=0.0.0.0
+    networks:
+      - feedback-network
+    restart: unless-stopped
+    # Pull default model on first start
+    entrypoint: >
+      sh -c "
+        ollama serve &
+        sleep 10
+        ollama pull llama3.2 || true
+        wait
+      "
+
+  # Optional: Redis for caching
+  redis:
+    image: redis:7-alpine
+    container_name: feedback-analysis-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - feedback-network
+    restart: unless-stopped
+    profiles:
+      - with-redis
+
+  # Optional: Prometheus for monitoring
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: feedback-analysis-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - feedback-network
+    restart: unless-stopped
+    profiles:
+      - monitoring
+
+  # Optional: Grafana for dashboards
+  grafana:
+    image: grafana/grafana:latest
+    container_name: feedback-analysis-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./docker/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./docker/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+    networks:
+      - feedback-network
+    restart: unless-stopped
+    profiles:
+      - monitoring
+
+# Networks
+networks:
+  feedback-network:
+    driver: bridge
+
+# Volumes
+volumes:
+  ollama-data:
+    driver: local
+  redis-data:
+    driver: local
+  prometheus-data:
+    driver: local
+  grafana-data:
+    driver: local
